@@ -1,5 +1,8 @@
 # Release Notes
 
+## Version 2.3.4
+* Restored build-only dependencies for demo compatibility
+
 ## Version 2.3.3
 * Cleaned up the charts' H1 lines so that `>> help Chart_Examples` is more informative
 * Removed build-only dependencies; will restore when this is a product feature
