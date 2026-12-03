@@ -1,5 +1,8 @@
 # Release Notes
 
+## Version 2.3.5
+* Improvements to the `GettingStarted.m` file
+
 ## Version 2.3.4
 * Restored build-only dependencies for demo compatibility
 

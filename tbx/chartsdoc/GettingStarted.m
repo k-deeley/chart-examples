@@ -36,7 +36,14 @@
 %[text] ## [MathWorks](<matlab: web("https://www.mathworks.com")>) Product Requirements
 %[text] This toolbox requires MATLAB release R2025a or later.
 %[text] - [MATLAB](<matlab: web("https://www.mathworks.com/products/matlab.html")>) \
-%[text] Some example charts in the toolbox rely on additional toolboxes
+%[text] Development workflows, namely running tests and automated builds, require the following toolboxes, respectively:
+%[text] - [Test Framework Extensions](https://github.com/mathworks/test-framework-extensions)
+%[text] - [MATLAB DocMaker](https://github.com/mathworks/docmaker) \
+%[text] Some example charts in the toolbox rely on additional toolboxes.
+%[text] - [Statistics and Machine Learning Toolbox](https://www.mathworks.com/products/statistics.html)
+%[text] - [Financial Toolbox](https://www.mathworks.com/products/finance.html)
+%[text] - [Financial Instruments Toolbox](https://www.mathworks.com/products/financial-instruments.html)
+%[text] - [Optimization Toolbox](https://www.mathworks.com/products/optimization.html) \
 %[text] ## Documentation and Chart Examples
 %[text] Open the toolbox documentation under **Supplemental Software** $\\rightarrow$ **Chart Examples Toolbox**.
 %[text] ## License
