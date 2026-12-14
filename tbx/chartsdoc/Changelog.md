@@ -1,5 +1,11 @@
 # Release Notes
 
+## Version 2.3.6
+* Added a dedicated build check for package version consistency
+* Updated the build to generate XML test and coverage reports
+* Ensured release-tag validation runs on every package build
+* Updated GitHub Actions checkout to the latest major version
+
 ## Version 2.3.5
 * Improvements to the `GettingStarted.m` file
 

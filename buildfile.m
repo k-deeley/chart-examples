@@ -8,7 +8,6 @@ plan = buildplan( localfunctions() );
 
 % Folders of interest.
 prj = plan.RootFolder;
-api = fullfile( prj, "tbx" );
 tests = fullfile( prj, "tbx", tbxname(), "tests" );
 charts = fullfile( prj, "tbx", tbxname(), tbxname() );
 doc = fullfile( prj, "tbx", tbxname() + "doc" );
@@ -32,7 +31,11 @@ plan("check:code") = matlab.buildtool.tasks.CodeIssuesTask( prj, ...
 plan("check:project") = matlab.buildtool.Task( ...
     "Description", "Run MATLAB project checks.", ...
     "Actions", @checkProject, ...
-    "Inputs", api );
+    "Inputs", prj );
+
+plan("check:version") = matlab.buildtool.Task( ...
+    "Description", "Check Contents.m and matlab.toml versions match.", ...
+    "Actions", @checkVersion );
 
 % Add a test task to run the unit tests for the project. Generate and save
 % a coverage report.
@@ -43,9 +46,8 @@ plan("test") = matlab.buildtool.tasks.TestTask( tests, ...
     "Description", "Assert that all impacted tests " + ...
     "across the project pass.", ...
     "SourceFiles", charts, ...
-    "TestResults", "reports/TestResults.html");    
-plan("test").addCodeCoverage( "reports/TestCoverage.html", ...
-    "MetricLevel", "mcdc" );
+    "TestResults", ".buildtool/test-results.xml", ...
+    "CodeCoverageResults", ".buildtool/coverage.xml" );
 
 % The doc task depends on the test task.
 plan("doc").Dependencies = "test";
@@ -64,6 +66,10 @@ plan("package") = matlab.buildtool.tasks.PackageTask( ...
     "Dependencies", "doc" );
 plan("package").Actions(end+1) = @versionPackage;
 
+% Recheck the release tag on every package build.
+plan("package").DisableIncremental = true;
+plan("package").DisableOutputCache = true;
+
 end % buildfile
 
 function name = tbxname()
@@ -72,6 +78,15 @@ function name = tbxname()
 name = "charts";
 
 end % tbxname
+
+function [versionName, versionString] = toolboxVersion()
+%TOOLBOXVERSION Read the toolbox name and version from Contents.m.
+
+v = ver( tbxname() );
+versionName = v(1).Name;
+versionString = v(1).Version;
+
+end % toolboxVersion
 
 function checkProject( ~ )
 % Check the source code and project for any issues.
@@ -138,12 +153,10 @@ end % for
 
 end % addGeneratedFilesToProject
 
-function versionPackage( ~ )
-%VERSIONPACKAGE Ensure consistency between version sources.
+function checkVersion( ~ )
+%CHECKVERSION Ensure Contents.m and matlab.toml versions match.
 
-v = ver( tbxname() );
-versionName = v(1).Name;
-versionString = v(1).Version;
+[versionName, versionString] = toolboxVersion();
 
 % Check package version for consistency.
 toml = string( splitlines( fileread( "matlab.toml" ) ) );
@@ -151,20 +164,26 @@ versionLine = toml(startsWith( toml, "version = " ));
 tomlVersion = strip( extractAfter( versionLine, "version = " ), ...
     "both", """" );
 assert( versionString == tomlVersion, ...
-    "build:package:VersionPackageMismatch", ...
+    "buildfile:checkVersion:VersionPackageMismatch", ...
     "%s version %s (from Contents.m) does not " + ...
     "match the package version %s (in matlab.toml).", ...
     versionName, versionString, tomlVersion )
 
-% Check version and tag compatibility for release
-if strcmp( getenv( "GITHUB_ACTIONS" ), "true" )    
+end % checkVersion
+
+function versionPackage( ~ )
+%VERSIONPACKAGE Ensure the package version matches the release tag.
+
+% Check version and tag compatibility for release.
+if strcmp( getenv( "GITHUB_ACTIONS" ), "true" )
+    [versionName, versionString] = toolboxVersion();
     ref = string( getenv( "GITHUB_REF" ) );
     gitTagNumber = extractAfter( ref, "refs/tags/v" );
     assert( versionString == gitTagNumber, ...
-        "build:package:VersionTagMismatch", ...
+        "buildfile:versionPackage:VersionTagMismatch", ...
         "%s package version %s (from Contents.m) does not " + ...
         "match the current Git tag number (%s).", ...
-        versionName, versionString, gitTagNumber )    
+        versionName, versionString, gitTagNumber )
 end % if
 
 end % versionPackage
