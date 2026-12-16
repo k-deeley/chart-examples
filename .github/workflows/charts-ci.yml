@@ -56,6 +56,8 @@ jobs:
             fileCleanup = onCleanup( @() delete( toolboxFile ) );
             matlab.addons.install( toolboxFile, true );
 
+            w = warning( "off", "MATLAB:graphics:HardwareUnavailable" );
+            warningCleanup = onCleanup( @() warning( w ) );
             addpath( genpath( "tbx" ) )
             suite = testsuite( "tbx/charts/tests" );
             assertSuccess( run( suite ) );
