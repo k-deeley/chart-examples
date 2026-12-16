@@ -1,5 +1,12 @@
 # Release Notes
 
+## Version 2.3.7
+* Required all CI tests to pass before packaging and releasing the toolbox
+* Restored CI test coverage for MATLAB R2025a and R2025b
+* Used explicit test discovery and installed Test Framework Extensions in CI
+* Enabled build checks during packaging while skipping duplicate tests
+* Pinned toolbox packaging to MATLAB R2026b
+
 ## Version 2.3.6
 * Added a dedicated build check for package version consistency
 * Updated the build to generate XML test and coverage reports

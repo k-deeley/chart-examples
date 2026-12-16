@@ -1,5 +1,5 @@
 % Chart Examples
-% Version 2.3.6 (R2026b) 14-Dec-2026
+% Version 2.3.7 (R2026b) 16-Dec-2026
 
 % Copyright 2018-2026 The MathWorks, Inc.
 
